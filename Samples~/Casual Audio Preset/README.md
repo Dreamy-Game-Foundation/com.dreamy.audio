@@ -1,6 +1,6 @@
 # Casual Audio Preset
 
-Sample của Dreamy Audio. Import từ Window > Package Manager > Dreamy Audio > Samples > Import. Unity chép nội dung vào Assets/Samples/Dreamy Audio/0.1.0/Casual Audio Preset/.
+Sample của Dreamy Audio. Import từ Window > Package Manager > Dreamy Audio > Samples > Import. Unity chép nội dung vào Assets/Samples/Dreamy Audio/1.0.3/Casual Audio Preset/.
 
 ## Cấu trúc và tích hợp
 

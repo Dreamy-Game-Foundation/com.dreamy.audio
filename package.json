@@ -1,6 +1,6 @@
 {
   "name": "com.dreamy.audio",
-  "version": "0.1.0",
+  "version": "1.0.3",
   "displayName": "Dreamy Audio",
   "description": "Library-driven audio playback, mixer bus control, pooling, validation, and gameplay trigger components for DreamyBase projects.",
   "unity": "6000.0",
