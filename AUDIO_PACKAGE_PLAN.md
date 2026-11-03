@@ -831,8 +831,4 @@ Package duoc xem la hoan thanh cho `1.0.0` khi:
 8. Chay pilot trong mot project Dreamy.
 9. Quyet dinh Phase 5 dua vao `0.2.0` hay `1.0.0`.
 
-Implementation handoff:
-
-```text
-omg-cook com.dreamy.audio/AUDIO_PACKAGE_PLAN.md
-```
+Implementation tracking: use the phase checklists in the project documentation.
