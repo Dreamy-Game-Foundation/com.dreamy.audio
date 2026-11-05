@@ -100,6 +100,38 @@ namespace Dreamy.Audio.Editor
 
         private static void DrawBoundedFallback(Rect rect, AudioClip clip, int columns)
         {
+            var samples = GetFallbackSamples(clip, columns);
+            if (samples == null)
+            {
+                GUI.Label(rect, "Waveform unavailable for this clip. Trim and loop markers remain editable.", EditorStyles.centeredGreyMiniLabel);
+                return;
+            }
+
+            var centerY = rect.center.y;
+            Handles.BeginGUI();
+            Handles.color = Wave;
+            for (var x = 0; x < columns; x++)
+            {
+                var amplitude = samples[x] * rect.height * .43f;
+                var position = rect.x + x * rect.width / columns;
+                Handles.DrawLine(new Vector3(position, centerY - amplitude), new Vector3(position, centerY + amplitude));
+            }
+            Handles.EndGUI();
+        }
+
+        private static float[] GetFallbackSamples(AudioClip clip, int columns)
+        {
+            // GetData logs an error for compressed/streaming clips before returning false.
+            // Check before consulting the cache, since the same asset can be reimported or unloaded.
+            if (clip == null || columns <= 0 || clip.samples <= 0 ||
+                clip.loadType != AudioClipLoadType.DecompressOnLoad ||
+                clip.loadState != AudioDataLoadState.Loaded)
+            {
+                cachedFallbackClip = null;
+                cachedFallbackSamples = null;
+                return null;
+            }
+
             if (cachedFallbackClip != clip || cachedFallbackSamples == null || cachedFallbackColumns != columns)
             {
                 cachedFallbackClip = clip;
@@ -109,24 +141,19 @@ namespace Dreamy.Audio.Editor
                 var source = new float[probeFrames * Mathf.Max(1, clip.channels)];
                 for (var x = 0; x < columns; x++)
                 {
-                    var center = Mathf.Clamp(x * clip.samples / columns, 0, Mathf.Max(0, clip.samples - probeFrames));
-                    if (!clip.GetData(source, center)) continue;
+                    var center = Mathf.Clamp((int)((long)x * clip.samples / columns), 0, Mathf.Max(0, clip.samples - probeFrames));
+                    if (!clip.GetData(source, center))
+                    {
+                        cachedFallbackSamples = null;
+                        return null;
+                    }
                     var peak = 0f;
                     for (var sample = 0; sample < source.Length; sample++) peak = Mathf.Max(peak, Mathf.Abs(source[sample]));
                     cachedFallbackSamples[x] = peak;
                 }
             }
 
-            var centerY = rect.center.y;
-            Handles.BeginGUI();
-            Handles.color = Wave;
-            for (var x = 0; x < columns; x++)
-            {
-                var amplitude = cachedFallbackSamples[x] * rect.height * .43f;
-                var position = rect.x + x * rect.width / columns;
-                Handles.DrawLine(new Vector3(position, centerY - amplitude), new Vector3(position, centerY + amplitude));
-            }
-            Handles.EndGUI();
+            return cachedFallbackSamples;
         }
 
         private static void DrawMarker(Rect rect, float seconds, float length, Color color, string label)

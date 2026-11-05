@@ -1,6 +1,6 @@
 # Basic Playback
 
-Sample của Dreamy Audio. Import từ Window > Package Manager > Dreamy Audio > Samples > Import. Unity chép nội dung vào Assets/Samples/Dreamy Audio/1.0.3/Basic Playback/.
+Sample của Dreamy Audio. Import từ Window > Package Manager > Dreamy Audio > Samples > Import. Unity chép nội dung vào Assets/Samples/Dreamy Audio/1.0.4/Basic Playback/.
 
 ## Cấu trúc và tích hợp
 
