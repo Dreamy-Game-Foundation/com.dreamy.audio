@@ -4,7 +4,7 @@ Package thuộc Dreamy Game Studio. Hướng dẫn dưới đây mô tả cấu 
 
 ## Cài package
 
-Phiên bản hiện tại: **1.0.4** — Git tag `v1.0.4`. Version này tiếp nối tag 1.x cao nhất đã phát hành; các tag 0.x cũ được giữ nguyên để không làm hỏng tham chiếu lịch sử.
+Phiên bản hiện tại: **1.0.5** — Git tag `v1.0.5`. Version này tiếp nối tag 1.x cao nhất đã phát hành; các tag 0.x cũ được giữ nguyên để không làm hỏng tham chiếu lịch sử.
 
 Dùng Unity 6000.0 trở lên. Sandbox đã tham chiếu package bằng `file:../LocalPackages/com.dreamy.audio`. Project khác dùng Package Manager > + > Install package from disk và chọn package.json, hoặc Git URL của repository nội bộ. Cài cả dependency Dreamy/Git vào manifest của game; version dependency không tự cấu hình registry riêng.
 
@@ -63,7 +63,7 @@ Import Casual Audio Preset, gán clip vào Library và Profile cho bootstrap. Ba
 Khi chuyển từ phiên bản Catalog cũ, đưa Library vào Profile.Libraries. Catalog/EventDefinition/Variant đã bị loại bỏ; asset DreamyAudioCatalog cũ cần được xử lý khi nâng cấp.
 ## Import sample
 
-Mở Window > Package Manager, chọn Dreamy Audio > Samples > Import. Unity chép vào Assets/Samples/Dreamy Audio/1.0.4/. Chuyển cả folder nếu tùy biến, giữ .meta và reference prefab; không giữ bản script/asmdef hoặc Resources document trùng.
+Mở Window > Package Manager, chọn Dreamy Audio > Samples > Import. Unity chép vào Assets/Samples/Dreamy Audio/1.0.5/. Chuyển cả folder nếu tùy biến, giữ .meta và reference prefab; không giữ bản script/asmdef hoặc Resources document trùng.
 
 - **Casual Audio Preset**: nguồn `Samples~/Casual Audio Preset`.
 

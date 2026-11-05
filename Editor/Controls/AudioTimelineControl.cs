@@ -19,6 +19,11 @@ namespace Dreamy.Audio.Editor
         private static readonly Type AudioUtilType = typeof(AudioImporter).Assembly.GetType("UnityEditor.AudioUtil");
         private static readonly MethodInfo GetWaveFormFast = AudioUtilType?.GetMethod("GetWaveFormFast", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, null, new[] { typeof(AudioClip), typeof(int), typeof(int), typeof(int), typeof(float), typeof(float) }, null);
         private static readonly MethodInfo GetWaveForm = AudioUtilType?.GetMethod("GetWaveForm", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, null, new[] { typeof(AudioClip), typeof(AudioImporter), typeof(int), typeof(float), typeof(float) }, null);
+        private static readonly MethodInfo GetMinMaxData = AudioUtilType?.GetMethod("GetMinMaxData", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic, null, new[] { typeof(AudioImporter) }, null);
+        private static AudioClip cachedImporterClip;
+        private static int cachedImporterColumns;
+        private static Hash128 cachedImporterHash;
+        private static float[] cachedImporterSamples;
         private static AudioClip cachedWaveClip;
         private static int cachedWaveWidth;
         private static int cachedWaveHeight;
@@ -59,6 +64,13 @@ namespace Dreamy.Audio.Editor
         {
             var width = Mathf.Clamp(Mathf.RoundToInt(rect.width), 32, 1024);
             var height = Mathf.Clamp(Mathf.RoundToInt(rect.height), 16, 256);
+            var importedSamples = GetImporterSamples(clip, width);
+            if (importedSamples != null)
+            {
+                DrawSampleColumns(rect, importedSamples);
+                return;
+            }
+
             var texture = GetWaveTexture(clip, width, height);
             if (texture != null)
             {
@@ -70,6 +82,52 @@ namespace Dreamy.Audio.Editor
             }
 
             DrawBoundedFallback(rect, clip, width);
+        }
+
+        private static float[] GetImporterSamples(AudioClip clip, int columns)
+        {
+            if (clip == null || columns <= 0 || clip.channels <= 0 || GetMinMaxData == null) return null;
+            var path = AssetDatabase.GetAssetPath(clip);
+            if (string.IsNullOrEmpty(path)) return null;
+            var hash = AssetDatabase.GetAssetDependencyHash(path);
+            if (cachedImporterClip == clip && cachedImporterColumns == columns && cachedImporterHash == hash)
+                return cachedImporterSamples;
+
+            cachedImporterClip = clip;
+            cachedImporterColumns = columns;
+            cachedImporterHash = hash;
+            cachedImporterSamples = null;
+            var importer = AssetImporter.GetAtPath(path) as AudioImporter;
+            if (importer == null) return null;
+            try
+            {
+                // Unity's audio preview uses interleaved [max, min] pairs per channel per time bin.
+                // This import-time envelope is independent of the clip's runtime load type/state.
+                var data = GetMinMaxData.Invoke(null, new object[] { importer }) as float[];
+                var stride = 2 * clip.channels;
+                if (data == null || data.Length < stride || data.Length % stride != 0) return null;
+                var bins = data.Length / stride;
+                var samples = new float[columns];
+                for (var x = 0; x < columns; x++)
+                {
+                    var first = (int)((long)x * bins / columns);
+                    var last = (int)(((long)(x + 1) * bins + columns - 1) / columns);
+                    var peak = 0f;
+                    for (var bin = first; bin < last; bin++)
+                    {
+                        for (var channel = 0; channel < stride; channel++)
+                            peak = Mathf.Max(peak, Mathf.Abs(data[bin * stride + channel]));
+                    }
+                    samples[x] = Mathf.Clamp01(peak);
+                }
+                cachedImporterSamples = samples;
+            }
+            catch (Exception)
+            {
+                // Internal Editor APIs can change between Unity versions. Keep the guarded fallback.
+                cachedImporterSamples = null;
+            }
+            return cachedImporterSamples;
         }
 
         private static Texture2D GetWaveTexture(AudioClip clip, int width, int height)
@@ -107,6 +165,12 @@ namespace Dreamy.Audio.Editor
                 return;
             }
 
+            DrawSampleColumns(rect, samples);
+        }
+
+        private static void DrawSampleColumns(Rect rect, float[] samples)
+        {
+            var columns = samples.Length;
             var centerY = rect.center.y;
             Handles.BeginGUI();
             Handles.color = Wave;

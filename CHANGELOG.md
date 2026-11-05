@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.0.5] - 2026-11-05
+
+- Draw timeline waveforms from Unity importer min/max data for compressed and streaming clips without changing import settings or loading sample data.
+- Refresh the waveform cache after source/import settings change; retain the guarded fallback when the internal preview API is unavailable.
+
 ## [1.0.4] - 2026-11-05
 
 - Prevent timeline waveform fallback from reading compressed, streaming, or unloaded clips and spamming GetData errors; keep trim/loop markers editable when waveform data is unavailable.
