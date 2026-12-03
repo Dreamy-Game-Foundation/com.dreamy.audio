@@ -1,5 +1,23 @@
 # Dreamy Audio
 
+<!-- DREAMY-QUICKSTART:START -->
+## Dùng nhanh
+
+Bản đồ API đọc từ source; xem signature tại file được dẫn trước khi gọi. Các thao tác dưới đây không thay thế hướng dẫn tích hợp hoặc bằng chứng runtime.
+
+- [`AudioService.Initialize`](Runtime/Services/AudioService.cs)
+- [`AudioService.Play`](Runtime/Services/AudioService.cs)
+- [`AudioService.PlayAttached`](Runtime/Services/AudioService.cs)
+- [`AudioService.PlayLoop`](Runtime/Services/AudioService.cs)
+- [`AudioService.PlayMusic`](Runtime/Services/AudioService.cs)
+
+**Asmdef:** `Dreamy.Audio.Editor`, `Dreamy.Audio.Runtime`, `Dreamy.Audio.Runtime.Components`, `UnityEditor.TestRunner`, `UnityEngine.TestRunner`, `UnityEditor.UI.Analytics`, `Unity.TextMeshPro.Editor`, `UnityEditor.UI`, `Unity.InternalAPIEngineBridge.004`, `Unity.TextMeshPro`, `UnityEngine.UI`.
+
+**Dependency:** `com.unity.ugui` ≥ 2.0.0, `com.unity.modules.audio` ≥ 1.0.0, `com.unity.modules.physics` ≥ 1.0.0, `com.unity.modules.particlesystem` ≥ 1.0.0.
+
+Cài dependency trước khi import sample. Khởi tạo tại composition root, truyền dependency xuống consumer; owner giải phóng subscription/tác vụ/handle khi kết thúc. Đọc README đầy đủ để chọn integration/sample đúng owner.
+<!-- DREAMY-QUICKSTART:END -->
+
 Package thuộc Dreamy Game Studio. Hướng dẫn dưới đây mô tả cấu trúc, cách cài vào project và tích hợp ở root/scene.
 
 ## Cài package
